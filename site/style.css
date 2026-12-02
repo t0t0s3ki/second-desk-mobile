@@ -21,7 +21,7 @@
   --veil: #2a272366;
   --note-size: 17px;
   --leading: 1.75;
-  --gutter: clamp(20px, 5.4vw, 28px);
+  --gutter: clamp(22px, 6vw, 32px);
   --ease: cubic-bezier(.22, .8, .24, 1);
   font-family: var(--ui);
   -webkit-text-size-adjust: 100%;
@@ -147,21 +147,19 @@ svg circle[r="1.6"], svg circle[r="1.3"] { fill: currentColor; stroke: none; }
 /* 和欧間のアキとぶら下げは本文の下の層とずれるので、プレビューにだけ掛ける */
 #edit-preview { text-autospace: ideograph-alpha ideograph-numeric; hanging-punctuation: allow-end; }
 :root[data-face="serif"] .memo-text, :root[data-face="serif"] #edit-preview { letter-spacing: .02em; }
-/* 本文は textarea のまま（IME・取り消し・iOS の選択を素のまま使う）。
-   文字は透明にして、同じ寸法で組んだ下の層に色を付けて見せる。記号は薄く、中身は濃く。
-   太さは変えない（字幅が変わるとカーソルとずれる）。 */
+/* 編集中は textarea をそのまま表示する。読み返すときだけ Markdown の装飾を重ねる。 */
 .sheet-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .sheet-scroll::-webkit-scrollbar { display: none; }
 .memo-field { position: relative; flex: 1 0 auto; min-height: 60%; }
-.memo-text { display: block; width: 100%; margin: 0; border: 0; padding: 14px 0 clamp(48px, calc(var(--visible-height, 100dvh) / 3), 28vh); white-space: pre-wrap; word-break: normal; }
+.memo-text { display: block; width: 100%; margin: 0; border: 0; padding: 17px 0 clamp(64px, calc(var(--visible-height, 100dvh) / 3), 28vh); white-space: pre-wrap; word-break: normal; }
 textarea.memo-text { -webkit-appearance: none; appearance: none; border-radius: 0; position: relative; z-index: 1; min-height: 100%; resize: none; outline: none; overflow: hidden; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--accent); }
 textarea.memo-text::selection { background: var(--selection); color: transparent; -webkit-text-fill-color: transparent; }
 .memo-text::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1; }
 .memo-text:focus-visible { outline: none; }
 .memo-mirror { position: absolute; inset: 0; pointer-events: none; color: var(--ink); overflow: hidden; }
-.memo-field[data-composing] .memo-mirror { visibility: hidden; }
-.memo-field[data-composing] textarea.memo-text,
-.memo-field[data-composing] textarea.memo-text::selection { color: var(--ink); -webkit-text-fill-color: var(--ink); }
+.memo-field:focus-within .memo-mirror, .memo-field[data-composing] .memo-mirror { visibility: hidden; }
+textarea.memo-text:focus, .memo-field[data-composing] textarea.memo-text { color: var(--ink); -webkit-text-fill-color: var(--ink); }
+textarea.memo-text:focus::selection { color: var(--ink); -webkit-text-fill-color: var(--ink); }
 .memo-mirror .mk { color: var(--mark); }
 .memo-mirror .h, .memo-mirror .lead, .memo-mirror .hl { color: var(--ink-strong); text-shadow: .4px 0 0 currentColor; }
 .memo-mirror .q { color: var(--soft); }
@@ -174,7 +172,7 @@ textarea.memo-text::selection { background: var(--selection); color: transparent
 .memo-mirror .box-on { box-shadow: none; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.3 2.6 2.5L12 5.4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 72% no-repeat; }
 .memo-mirror .qbar { color: transparent; background: linear-gradient(var(--rule), var(--rule)) 20% 0 / 2px 100% no-repeat; }
 
-#edit-preview { flex: 1; padding: 14px 0 30vh; }
+#edit-preview { flex: 1; padding: 17px 0 30vh; }
 #edit-preview > * { margin: 0 0 .65em; }
 #edit-preview h2, #edit-preview h3, #edit-preview h4 { font-size: 1.15em; font-weight: 700; line-height: 1.6; margin-top: 1em; }
 #edit-preview > :first-child { margin-top: 0; }
@@ -191,7 +189,7 @@ textarea.memo-text::selection { background: var(--selection); color: transparent
 .sheet-tools { flex: none; padding-bottom: env(safe-area-inset-bottom); }
 #note-editor[data-keyboard] .sheet-tools { padding-bottom: 0; }
 .writing-sheet:not(:has(#edit-done:not([hidden]))) .sheet-tools { display: none; }
-.format-choices { display: flex; justify-content: space-around; align-items: center; min-height: 48px; padding-inline: calc(var(--gutter) - 10px); border-top: 1px solid var(--rule); background: var(--paper); }
+.format-choices { display: flex; justify-content: space-around; align-items: center; min-height: 49px; padding-inline: calc(var(--gutter) - 8px); border-top: 1px solid var(--rule); background: var(--paper); }
 .format-choices > button { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 10px; color: var(--soft); font-size: 15px; }
 .format-choices > button:active { background: var(--raised); color: var(--ink); }
 .format-choices svg { width: 21px; height: 21px; }

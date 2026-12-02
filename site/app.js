@@ -285,7 +285,7 @@ function fitBody() {
 }
 
 function paint() {
-  if (editing?.composing) {
+  if (document.activeElement === editBody || editing?.composing) {
     fitBody();
     return;
   }
@@ -523,23 +523,7 @@ editBody.addEventListener('input', () => {
   else scheduleSave(session);
 });
 editBody.addEventListener('focus', () => { editDone.hidden = false; });
-// チェックの四角をタップしたら切り替える（iPhone のメモと同じ）
-editBody.addEventListener('click', () => {
-  if (editing?.composing || editBody.selectionStart !== editBody.selectionEnd) return;
-  const { selectionStart: at, value } = editBody;
-  const lineStart = value.lastIndexOf('\n', at - 1) + 1;
-  const box = value.slice(lineStart).match(/^\s*(?:[-*・]|\d+[.)])\s+(\[[ xX]\])/);
-  if (!box) return;
-  const from = lineStart + box[0].length - 3;
-  if (at < from || at > from + 3) return;
-  editBody.setSelectionRange(from, from + 3);
-  if (!document.execCommand('insertText', false, box[1] === '[ ]' ? '[x]' : '[ ]')) {
-    editBody.setRangeText(box[1] === '[ ]' ? '[x]' : '[ ]', from, from + 3, 'end');
-    editBody.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-  const end = value.indexOf('\n', from);
-  editBody.setSelectionRange(end === -1 ? value.length : end, end === -1 ? value.length : end);
-});
+editBody.addEventListener('blur', () => paint());
 editBody.addEventListener('compositionstart', () => {
   if (!editing) return;
   editing.composing = true;

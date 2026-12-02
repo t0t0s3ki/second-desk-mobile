@@ -1,5 +1,5 @@
-const key = 'second-desk-mobile-v12:' + self.registration.scope;
-const files = ['./', './index.html', './app.js?v=12', './model.mjs', './calendar.js', './style.css?v=12', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const key = 'second-desk-mobile-v14:' + self.registration.scope;
+const files = ['./', './index.html', './app.js?v=14', './model.mjs', './calendar.js', './style.css?v=14', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(key).then((cache) => cache.addAll(files.map(file => new Request(new URL(file, self.registration.scope), { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
