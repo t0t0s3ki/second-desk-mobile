@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css?v=12">
+<title>Second Desk</title>
+<main class="app-shell">
+  <section id="browse-notes" class="library" aria-label="この端末のメモ" hidden>
+    <header class="library-top">
+      <nav class="library-nav" aria-label="メモの表示">
+        <button type="button" data-view="notes" aria-pressed="true">一覧</button>
+        <button type="button" data-view="calendar" aria-pressed="false">カレンダー</button>
+      </nav>
+      <button id="preferences" class="icon-button" type="button" aria-label="設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </header>
+    <div class="library-title"><h1 id="library-title">メモ</h1><span id="library-total" hidden></span></div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+      <input id="find-note" type="search" aria-label="メモを検索" placeholder="検索" autocomplete="off">
+    </label>
+    <div id="calendar" hidden></div>
+    <p id="status" role="status"></p>
+    <p id="note-count"></p>
+    <ul id="notes"></ul>
+    <div class="library-actions">
+      <button class="compose" id="write-new" type="button" aria-label="新規メモ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14.5 7.5 3 3"/></svg>
+      </button>
+    </div>
+  </section>
+</main>
+<dialog id="note-editor" aria-labelledby="edit-title">
+  <form id="edit-note" class="writing-sheet">
+    <header class="sheet-head">
+      <button class="text-button back-button" id="edit-close" type="button" aria-label="メモに戻る" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg><span>メモ</span>
+      </button>
+      <span id="edit-state" class="sheet-state" aria-live="polite"></span>
+      <details id="note-tools" class="more">
+        <summary aria-label="その他の操作"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>
+        <div class="more-menu">
+          <button id="edit-preview-toggle" type="button" aria-pressed="false">Markdownのプレビュー</button>
+          <button id="edit-export" type="button">Markdownを書き出す</button>
+          <button id="edit-save-copy" type="button" hidden>別のメモとして保存</button>
+        </div>
+      </details>
+      <button class="text-button done-button" id="edit-done" type="button" hidden>完了</button>
+    </header>
+    <div class="sheet-scroll">
+      <h2 id="edit-title" class="visually-hidden">メモ</h2>
+      <time id="edit-date" class="sheet-date"></time>
+      <p id="edit-status" role="status"></p>
+      <div class="memo-field" id="edit-field">
+        <div class="memo-text memo-mirror" id="edit-mirror" aria-hidden="true"></div>
+        <textarea id="edit-body" class="memo-text" aria-label="メモの本文" placeholder="書きはじめる" spellcheck="false"></textarea>
+      </div>
+      <section id="edit-preview" aria-label="本文のプレビュー" hidden></section>
+    </div>
+    <footer class="sheet-tools">
+      <div class="format-choices" id="edit-body-format" data-format-for="edit-body" role="group" aria-label="本文の書式" hidden>
+        <button type="button" data-format-text="heading" aria-label="見出し"><span class="glyph-h">H</span></button>
+        <button type="button" data-format-text="bold" aria-label="太字"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5h5.2a3.4 3.4 0 0 1 0 6.8H7.5zM7.5 11.8h6a3.6 3.6 0 0 1 0 7.2h-6z"/></svg></button>
+        <button type="button" data-format-text="bullets" aria-label="箇条書き">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="17" r="1.3"/><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/></svg>
+        </button>
+        <button type="button" data-format-text="number" aria-label="番号付き"><span class="glyph-num">1.</span></button>
+        <button type="button" data-format-text="check" aria-label="チェック">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        </button>
+        <button type="button" data-format-text="quote" aria-label="引用">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M10.5 8H19M10.5 12H19M10.5 16H16"/></svg>
+        </button>
+      </div>
+      <button class="format-trigger" data-format-toggle="edit-body" type="button" aria-label="書式" aria-controls="edit-body-format" aria-expanded="false" hidden>Aa</button>
+    </footer>
+  </form>
+</dialog>
+<dialog id="mobile-settings" class="sheet-dialog" aria-labelledby="preferences-title">
+  <form method="dialog">
+    <div class="dialog-head"><h2 id="preferences-title">設定</h2><button>閉じる</button></div>
+    <fieldset><legend>書き心地</legend>
+      <label>書体<select data-pref="face"><option value="sans">ゴシック</option><option value="serif">明朝</option></select></label>
+      <label>文字の大きさ<select data-pref="size"><option value="16">小さめ</option><option value="17">標準</option><option value="19">大きめ</option><option value="21">特大</option></select></label>
+      <label>行の間隔<select data-pref="leading"><option value="1.6">詰める</option><option value="1.75">標準</option><option value="1.95">ゆったり</option></select></label>
+      <label>表示<select data-pref="theme"><option value="system">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label>
+      <label>書式ボタン<select data-pref="formatBar"><option value="on">書くときに出す</option><option value="off">出さない</option></select></label>
+    </fieldset>
+    <fieldset><legend>アプリを開くとき</legend>
+      <label>最初の画面<select data-pref="launch"><option value="notes">メモ</option><option value="write">新しいメモ</option><option value="calendar">カレンダー</option></select></label>
+      <label>週のはじまり<select data-pref="weekStart"><option value="0">日曜日</option><option value="1">月曜日</option><option value="6">土曜日</option></select></label>
+    </fieldset>
+    <fieldset class="sync-settings"><legend>保存先</legend>
+      <button id="connect" type="button">Vaultへ送る <span aria-hidden="true">›</span></button>
+    </fieldset>
+  </form>
+</dialog>
+<dialog id="destination" class="sheet-dialog" aria-labelledby="destination-title">
+  <form id="transfer">
+    <h2 id="destination-title">Vaultへ送る</h2>
+    <p>非公開のVaultにMarkdownを送ります。送信済みのメモはPCのVaultを同期すると開けます。</p>
+    <label>VaultのGitHubリポジトリ<input id="repo" placeholder="owner/repository" spellcheck="false" autocapitalize="off" required></label>
+    <label>ブランチ<input id="branch" value="main" spellcheck="false" autocapitalize="off" required></label>
+    <label>対象Vaultの書き込み用トークン<input id="token" type="password" autocomplete="off" required></label>
+    <p>トークンは画面を閉じると消えます。</p>
+    <div class="dialog-actions"><button id="close" type="button">閉じる</button> <button id="send" class="primary">未送信のメモを送る</button></div>
+    <p id="transfer-status" role="status"></p>
+  </form>
+</dialog>
+<script type="module" src="./app.js?v=12"></script>
+</html>
