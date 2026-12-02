@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=14">
+<link rel="stylesheet" href="./style.css?v=16">
 <title>Second Desk</title>
 <main class="app-shell">
   <section id="browse-notes" class="library" aria-label="この端末のメモ" hidden>
@@ -26,6 +26,11 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
       <input id="find-note" type="search" aria-label="メモを検索" placeholder="検索" autocomplete="off">
     </label>
+    <nav class="library-filters" id="library-filters" aria-label="メモ一覧の表示">
+      <button type="button" data-filter="active" aria-pressed="true">すべて</button>
+      <button type="button" data-filter="pinned" aria-pressed="false">ピン留め</button>
+      <button type="button" data-filter="archived" aria-pressed="false">アーカイブ</button>
+    </nav>
     <div id="calendar" hidden></div>
     <p id="status" role="status"></p>
     <p id="note-count"></p>
@@ -47,6 +52,8 @@
       <details id="note-tools" class="more">
         <summary aria-label="その他の操作"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></summary>
         <div class="more-menu">
+          <button id="edit-pin" type="button" hidden>ピン留め</button>
+          <button id="edit-archive" type="button" hidden>アーカイブ</button>
           <button id="edit-preview-toggle" type="button" aria-pressed="false">Markdownのプレビュー</button>
           <button id="edit-export" type="button">Markdownを書き出す</button>
           <button id="edit-save-copy" type="button" hidden>別のメモとして保存</button>
@@ -114,5 +121,5 @@
     <p id="transfer-status" role="status"></p>
   </form>
 </dialog>
-<script type="module" src="./app.js?v=14"></script>
+<script type="module" src="./app.js?v=16"></script>
 </html>

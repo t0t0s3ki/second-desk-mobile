@@ -20,6 +20,14 @@ const prefs = { ...defaults, ...loadLocal('second-desk-mobile:settings', {}) };
 for (const [key, allowed] of Object.entries(choices)) if (!allowed.includes(String(prefs[key]))) prefs[key] = defaults[key];
 let view = prefs.launch === 'calendar' ? 'calendar' : 'notes';
 let items = [];
+let noteFilter = 'active';
+const filterButtons = [...document.querySelectorAll('[data-filter]')];
+for (const button of filterButtons) button.addEventListener('click', () => {
+  noteFilter = button.dataset.filter;
+  for (const option of filterButtons) option.setAttribute('aria-pressed', String(option === button));
+  status.textContent = '';
+  renderNotes();
+});
 let editing = null;
 const calendar = createCalendar({ onSelect: renderNotes });
 const tabButtons = [...document.querySelectorAll('[data-view]')];
@@ -138,32 +146,41 @@ function saveEditedNote(note, body) {
 }
 
 function renderNotes() {
-  const query = $('find-note').value.trim().normalize('NFKC').toLowerCase();
-  const filtered = items.filter(note => (view !== 'calendar' || note.day === calendar.selected) &&
-    (view !== 'notes' || note.body.normalize('NFKC').toLowerCase().includes(query)));
+  const terms = $('find-note').value.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  const scope = items.filter(note => view === 'calendar' || noteFilter !== 'archived' ?
+    !note.archived && (view === 'calendar' || noteFilter !== 'pinned' || note.pinned) : note.archived);
+  const filtered = scope.filter(note => {
+    if (view === 'calendar') return note.day === calendar.selected;
+    const text = note.body.normalize('NFKC').toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+  const pinFirst = view === 'notes' && noteFilter === 'active';
+  if (pinFirst) filtered.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
   const fragment = document.createDocumentFragment();
   let lastDay;
   for (const note of filtered) {
-    if (view === 'notes' && lastDay !== note.day) {
+    const groupKey = pinFirst && note.pinned ? 'pinned' : note.day;
+    if (view === 'notes' && lastDay !== groupKey) {
       const group = document.createElement('li');
       group.className = 'note-group';
-      group.textContent = dateLabel(note.day, true);
+      group.textContent = groupKey === 'pinned' ? 'ピン留め' : dateLabel(note.day, true);
       fragment.append(group);
-      lastDay = note.day;
+      lastDay = groupKey;
     }
     fragment.append(makeRow(note));
   }
   $('notes').replaceChildren(fragment);
   const total = $('library-total');
-  total.hidden = !items.length;
-  total.textContent = items.length + '件';
+  total.hidden = !scope.length;
+  total.textContent = scope.length + '件';
   $('note-count').textContent = view === 'calendar'
     ? dateLabel(calendar.selected) + ' ・ ' + filtered.length + '件'
-    : filtered.length ? '' : query ? '一致するメモはありません。' : 'まだメモがありません。';
+    : filtered.length ? '' : terms.length ? '一致するメモはありません。' : noteFilter === 'archived' ? 'アーカイブは空です。' :
+      noteFilter === 'pinned' ? 'ピン留めしたメモはありません。' : 'まだメモがありません。';
 }
 async function refreshNotes() {
   items = (await notes()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  calendar.update(items.map(note => note.day), Number(prefs.weekStart));
+  calendar.update(items.filter(note => !note.archived).map(note => note.day), Number(prefs.weekStart));
   renderNotes();
 }
 function switchView(value) {
@@ -173,6 +190,7 @@ function switchView(value) {
   $('browse-notes').hidden = false;
   $('calendar').hidden = view !== 'calendar';
   $('find-note').hidden = view !== 'notes';
+  $('library-filters').hidden = view !== 'notes';
   renderNotes();
 }
 for (const button of tabButtons) button.addEventListener('click', () => {
@@ -221,7 +239,7 @@ function applySettings() {
     button.hidden = prefs.formatBar !== 'on' || (button.dataset.formatToggle === 'edit-body' && !preview.hidden);
     setFormatOpen(button.dataset.formatToggle, !button.hidden);
   }
-  calendar.update(items.map(note => note.day), Number(prefs.weekStart));
+  calendar.update(items.filter(note => !note.archived).map(note => note.day), Number(prefs.weekStart));
 }
 $('preferences').addEventListener('click', () => {
   for (const control of settings.querySelectorAll('[data-pref]')) control.value = prefs[control.dataset.pref];
@@ -389,6 +407,37 @@ const editDone = $('edit-done');
 const editState = $('edit-state');
 const editStatus = $('edit-status');
 const saveCopy = $('edit-save-copy');
+const pinNote = $('edit-pin');
+const archiveNote = $('edit-archive');
+
+function updateManageActions(note) {
+  pinNote.hidden = !note || Boolean(note.archived);
+  archiveNote.hidden = !note;
+  pinNote.textContent = note?.pinned ? 'ピン留めを外す' : 'ピン留め';
+  archiveNote.textContent = note?.archived ? '復元する' : 'アーカイブ';
+}
+
+async function changeNoteFlag(key) {
+  const session = editing;
+  if (!session?.note || pinNote.disabled) return;
+  pinNote.disabled = archiveNote.disabled = true;
+  try {
+    if (!await flushNote(session) || editing !== session) return;
+    const value = !session.note[key];
+    session.note = await updateNote(session.note.id, current => ({ ...current, [key]: value }));
+    $('note-tools').open = false;
+    updateManageActions(session.note);
+    if (key === 'archived') {
+      await leaveNote();
+      status.textContent = value ? 'アーカイブしました。' : '一覧に戻しました。';
+    } else {
+      setState(value ? 'ピン留めしました' : 'ピン留めを外しました', true);
+    }
+  } catch { showStatus('メモの整理を保存できませんでした。'); }
+  finally { pinNote.disabled = archiveNote.disabled = false; }
+}
+pinNote.addEventListener('click', () => changeNoteFlag('pinned'));
+archiveNote.addEventListener('click', () => changeNoteFlag('archived'));
 const scrollKey = id => 'second-desk-mobile:position:' + id;
 let leaving = false;
 
@@ -438,6 +487,7 @@ function openEditor(note, focusText = false, recordHistory = true) {
   editDone.hidden = true;
   setState('');
   $('edit-title').textContent = note ? '本文' : '新規メモ';
+  updateManageActions(note);
   const stamp = new Date(note?.createdAt ?? seed.createdAt);
   $('edit-date').textContent = Number.isNaN(stamp.getTime()) ? dateLabel(date) : fullDate.format(stamp);
   $('edit-date').dateTime = date;
@@ -479,6 +529,7 @@ function commitNote(session) {
         ? await createNote({ ...session.seed, body })
         : await saveEditedNote(session.note, body);
       session.note = note;
+      updateManageActions(note);
       session.recoveryBase = note.body;
       if (session.legacyAppend) saveLocal(scratch('append:' + note.id), '');
       session.legacyAppend = null;
